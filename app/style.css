@@ -15,5 +15,9 @@ footer { color: #777; font-size: 13px; }
 .row.is-acked { background: #f0f7f1; }
 .acked { color: #1a7f37; font-weight: 600; }
 .note { max-width: 960px; color: #666; }
-.problem { color: #b00020; }
+/* Always takes its space, so the bar and the problem text never move a row. Sticks to the top on scroll. */
+.slot { position: sticky; top: 0; z-index: 1; display: flex; gap: 12px; align-items: center; height: 44px; max-width: 960px; background: #fafafa; }
+.new-bar { flex: 1; height: 34px; font: inherit; font-weight: 600; color: #fff; background: #0b57d0; border: 0; border-radius: 6px; cursor: pointer; }
+.new-bar:hover { background: #0842a0; }
+.problem { margin: 0; color: #b00020; }
 [hidden] { display: none; }

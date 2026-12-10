@@ -14,8 +14,11 @@
       <p class="sub">sched-prod · tonight</p>
     </header>
     <main data-testid="board">
+      <div class="slot">
+        <button type="button" data-testid="new-bar" class="new-bar" hidden></button>
+        <p id="problem" class="problem" role="alert" hidden></p>
+      </div>
       <p data-testid="loader" class="note" role="status">Loading incidents…</p>
-      <p id="problem" class="note problem" role="alert" hidden></p>
       <p data-testid="empty" class="note" hidden>No incidents tonight.</p>
       <ul data-testid="incident-list" class="list"></ul>
     </main>

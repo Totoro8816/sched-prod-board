@@ -8,6 +8,10 @@ const loader = $('loader');
 const empty = $('empty');
 const problem = document.querySelector('#problem');
 
+const newBar = $('new-bar');
+
+let latest = []; // the API's last answer; the list shows it only after showLatest()
+let opened = false;
 const rows = new Map(); // incident id -> its <li>, reused on every refresh
 
 // The viewer's own zone and their locale's own order: dd/mm for EU locales, mm/dd for en-US.
@@ -55,21 +59,32 @@ async function take(id, row, button) {
   }
 }
 
-function render(incidents) {
-  const current = new Set(incidents.map((i) => i.id));
+// Puts the latest answer on screen. Runs on open and on a click on the new bar, never on its own:
+// product's decision is that the list holds still while on-call looks at it.
+function showLatest() {
+  const current = new Set(latest.map((i) => i.id));
   for (const [id, row] of rows) {
     if (current.has(id)) continue;
     row.remove();
     rows.delete(id);
   }
   // The API answers newest first. Put each row at its index and leave rows that are already there alone.
-  incidents.forEach((incident, index) => {
+  latest.forEach((incident, index) => {
     if (!rows.has(incident.id)) rows.set(incident.id, createRow(incident));
     const row = rows.get(incident.id);
     if (list.children[index] !== row) list.insertBefore(row, list.children[index] ?? null);
   });
-  empty.hidden = incidents.length > 0;
+  empty.hidden = latest.length > 0;
+  updateBar();
 }
+
+function updateBar() {
+  const waiting = latest.filter((i) => !rows.has(i.id)).length;
+  newBar.textContent = `${waiting} new`;
+  newBar.hidden = waiting === 0;
+}
+
+newBar.addEventListener('click', showLatest);
 
 function showProblem(text, error) {
   console.error(error);
@@ -79,9 +94,14 @@ function showProblem(text, error) {
 
 async function refresh() {
   try {
-    const { incidents } = await fetchIncidents();
-    render(incidents);
-    loader.remove();
+    latest = (await fetchIncidents()).incidents;
+    if (opened) {
+      updateBar();
+    } else {
+      opened = true;
+      loader.remove();
+      showLatest();
+    }
     problem.hidden = true;
   } catch (error) {
     showProblem('Could not refresh the incidents. Trying again.', error);
